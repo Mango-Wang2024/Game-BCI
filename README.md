@@ -2,6 +2,11 @@
 ## Demo
 Built a real-time cVEP-based brain-computer interface (BCI) system that detects the visual target a user is focusing on and sends the decoded command to a Unity simulation, where a vehicle automatically navigates to the selected target.
 
+Repositories used by this demo:
+
+- [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity): The Python backend containing the cVEP decoder, speller, configuration files, and data pipeline.
+- [cvep-orchestrator](https://github.com/VarshaRdas/cvep-orchestrator): A standalone orchestrator that automates the zero-training cVEP Unity startup workflow. It coordinates the existing Dareplane decoder and Unity speller modules, waits for live OpenBCI EEG over LSL, launches Unity, and sends the commands that would otherwise be clicked manually in Control Room.
+
 https://github.com/user-attachments/assets/c96b3f29-19fc-4997-954b-4203ca7358d5
 
 

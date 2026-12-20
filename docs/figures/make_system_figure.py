@@ -18,7 +18,7 @@ codes = json.load(open(ROOT / "Assets" / "Resources" / "cvep_codes_unity.json"))
 V = np.array([codes[f"code{k}"] for k in codes["subset"]])
 
 fig = plt.figure(figsize=(12.5, 11.4), dpi=200)
-gs = fig.add_gridspec(3, 2, height_ratios=[1.75, 0.5, 1.15], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
+gs = fig.add_gridspec(3, 2, height_ratios=[1.8, 0.5, 1.15], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
                       left=0.075, right=0.985, top=0.94, bottom=0.06)
 
 
@@ -42,55 +42,53 @@ def link(ax, a, b, text, dy=0.14, color=DARK, rad=0.0, va="bottom"):
 
 
 # ---------------- a  architecture
-a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(-0.8, 6.5); a.axis("off")
+a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(0.5, 8.5); a.axis("off")
 INK = "#1F2A3C"
+a.add_patch(Rectangle((0, 0.5), 16, 8.0, fc="#F7F9FC", ec="none", zorder=0))
 
 
-def node(x, y, w, h, title, lines):
-    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=INK, lw=1.4))
-    a.text(x + w / 2, y + h - 0.5, title, ha="center", va="center", fontsize=13, fontweight="bold", color=INK)
+def node(x, y, w, h, title, lines, badge=None, color=TEAL):
+    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=INK, lw=1.5))
+    top = y + h
+    a.text(x + w / 2, top - 0.45, title, ha="center", va="center", fontsize=12.5, fontweight="bold", color=INK)
     for k, line in enumerate(lines):
-        a.text(x + w / 2, y + h - 1.1 - 0.45 * k, line, ha="center", va="center", fontsize=10.5, color="#333C4A")
+        a.text(x + w / 2, top - 0.92 - 0.36 * k, line, ha="center", va="center", fontsize=10, color="#333C4A")
+    if badge:
+        a.text(x + w / 2, y + 0.33, badge, ha="center", va="center", fontsize=9, fontweight="bold", color=color,
+               bbox=dict(boxstyle="round,pad=0.3", fc=color + "22", ec="none"))
 
 
-def arrow(p0, p1, text, ty):
-    a.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=16, lw=1.6, color=NAVY, shrinkA=0, shrinkB=0))
-    a.text((p0[0] + p1[0]) / 2, ty, text, ha="center", va="center", fontsize=10.5, color=NAVY)
-
-
-MID = "#7A8798"
-
-
-def route(points, color):
-    xs, ys = zip(*points[:-1])
-    a.plot(xs, ys, color=color, lw=1.6, solid_capstyle="round", solid_joinstyle="round")
-    a.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>", mutation_scale=16, lw=1.6, color=color,
-                                shrinkA=0, shrinkB=0))
+def route(points, color, dashed=False):
+    xs, ys = zip(*points)
+    a.plot(xs[:-1] if len(points) > 2 else xs, ys[:-1] if len(points) > 2 else ys, color=color, lw=2.0,
+           ls=(0, (4, 3)) if dashed else "-", solid_joinstyle="round")
+    a.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>", mutation_scale=18, lw=0 if dashed else 2.0,
+                                color=color, shrinkA=0, shrinkB=0))
+    if dashed:
+        a.plot(xs, ys, color=color, lw=2.0, ls=(0, (4, 3)))
 
 
 def label(x, y, text, color, ha="center"):
-    a.text(x, y, text, ha=ha, va="center", fontsize=10.5, color=color)
+    a.text(x, y, text, ha=ha, va="center", fontsize=9.8, fontweight="bold", color=color)
 
 
-H, TOP, BOT = 2.0, 4.1, 0.9
-node(0.3, TOP, 3.6, H, "EEG headset", ["OpenBCI Cyton", "8 channels"])
-node(6.2, TOP, 3.6, H, "Decoder", ["zero-training urCCA", "one decision per trial"])
-node(12.1, TOP, 3.6, H, "Unity game", ["16 flickering targets", "car drives to decoded target"])
-node(6.2, BOT, 3.6, H, "Model training", ["calibrated rCCA", "person-specific model"])
-node(12.1, BOT, 3.6, H, "Lab Recorder", ["EEG and trial labels", "saved to one file"])
-# online decoding
-route([(3.9, 5.1), (6.2, 5.1)], NAVY); label(5.05, 5.4, "EEG", NAVY)
-route([(12.1, 5.5), (9.8, 5.5)], NAVY); label(10.95, 5.8, "trial markers", NAVY)
-route([(9.8, 4.7), (12.1, 4.7)], NAVY); label(10.95, 4.4, "decoded target", NAVY)
-# optional recording and calibrated mode
-route([(13.9, TOP), (13.9, BOT + H)], MID); label(14.1, 3.5, "trial labels", MID, "left")
-route([(2.1, TOP), (2.1, 0.3), (13.9, 0.3), (13.9, BOT)], MID); label(2.3, 3.5, "EEG", MID, "left")
-route([(12.1, 1.9), (9.8, 1.9)], MID); label(10.95, 2.2, "recording", MID)
-route([(8.0, BOT + H), (8.0, TOP)], MID); label(8.2, 3.5, "trained model", MID, "left")
-# legend
-for x, col, lab in [(3.6, NAVY, "online decoding"), (7.6, MID, "optional: recording and calibrated mode")]:
-    a.plot([x, x + 0.8], [-0.45, -0.45], color=col, lw=1.8)
-    a.text(x + 1.0, -0.45, lab, va="center", fontsize=10, color="#333C4A")
+node(0.4, 5.9, 3.1, 1.7, "OpenBCI headset", ["8-channel EEG acquisition", "LSL EEG stream"])
+node(6.2, 5.55, 3.3, 2.45, "c-VEP decoder", ["signal preprocessing", "reconvolution model", "correlation + stopping rule"], "ONLINE", TEAL)
+node(12.6, 5.9, 3.1, 1.7, "Unity application", ["16 c-VEP targets", "cue, feedback and control"])
+node(0.4, 1.0, 3.3, 2.0, "Lab Recorder", ["synchronised EEG + markers", "XDF recording"], "CALIBRATION", VIOLET)
+node(6.2, 1.0, 3.3, 2.0, "Model training", ["labelled XDF trials", "person-specific rCCA model"], "CALIBRATION", VIOLET)
+route([(3.5, 7.1), (6.2, 7.1)], TEAL); label(4.85, 7.4, "EEG over LSL", TEAL)
+route([(12.6, 7.1), (9.5, 7.1)], NAVY); label(11.05, 7.4, "trial markers over UDP", NAVY)
+route([(9.5, 6.3), (12.6, 6.3)], TEAL); label(11.05, 5.98, "predicted target over UDP", TEAL)
+route([(1.6, 5.9), (1.6, 3.0)], VIOLET); label(1.8, 4.9, "EEG stream", VIOLET, "left")
+route([(14.15, 5.9), (14.15, 4.1), (3.0, 4.1), (3.0, 3.0)], VIOLET); label(8.1, 4.38, "cue and trial labels over LSL", VIOLET, "left")
+route([(3.7, 2.0), (6.2, 2.0)], VIOLET); label(4.95, 2.3, "XDF file", VIOLET)
+route([(7.85, 3.0), (7.85, 5.55)], VIOLET, dashed=True); label(8.1, 4.95, "load trained model", VIOLET, "left")
+a.add_patch(FancyBboxPatch((11.5, 1.25), 4.0, 1.5, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec="#C9D1DB", lw=1.0))
+for k, (col, lab) in enumerate([(VIOLET, "calibration path only"), (TEAL, "online decoding path"), (NAVY, "shared synchronisation")]):
+    yy = 2.42 - 0.42 * k
+    a.plot([11.8, 12.5], [yy, yy], color=col, lw=2.2)
+    a.text(12.75, yy, lab, va="center", fontsize=9.5, color="#333C4A")
 header(a, "a", "Closed-loop architecture")
 
 # ---------------- b  one trial

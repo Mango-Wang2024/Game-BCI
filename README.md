@@ -4,8 +4,8 @@ Built a real-time cVEP-based brain-computer interface (BCI) system that detects 
 
 Repositories used by this demo:
 
-- [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity): The Python backend containing the cVEP decoder, speller, configuration files, and data pipeline.
-- [cvep-orchestrator](https://github.com/VarshaRdas/cvep-orchestrator): A standalone orchestrator that automates the zero-training cVEP Unity startup workflow. It coordinates the existing Dareplane decoder and Unity speller modules, waits for live OpenBCI EEG over LSL, launches Unity, and sends the commands that would otherwise be clicked manually in Control Room.
+- [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity): Python back end with the decoder.
+- [cvep-orchestrator](https://github.com/VarshaRdas/cvep-orchestrator): starts the whole system with one command.
 
 https://github.com/user-attachments/assets/c96b3f29-19fc-4997-954b-4203ca7358d5
 
@@ -79,7 +79,6 @@ This points to two improvements for the game, neither of which needs a calibrati
 |---|---|
 | Game-BCI (this repository) | Unity game: stimulus presentation, trial logic, car navigation |
 | [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity) | Python back end: decoder, configuration files and data pipeline |
-| [cvep-orchestrator](https://github.com/VarshaRdas/cvep-orchestrator) | Automates the start-up: waits for the EEG stream, launches Unity and sends the start commands |
 | [cvep-rcca-vs-deep](https://github.com/Mango-Wang2024/cvep-rcca-vs-deep) | Offline validation on public data and comparison with EEGNet |
 
 ## Running the system

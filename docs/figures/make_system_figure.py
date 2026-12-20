@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 codes = json.load(open(ROOT / "Assets" / "Resources" / "cvep_codes_unity.json"))
 V = np.array([codes[f"code{k}"] for k in codes["subset"]])
 
-fig = plt.figure(figsize=(12.5, 12.4), dpi=200)
-gs = fig.add_gridspec(3, 2, height_ratios=[2.25, 0.5, 1.0], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
+fig = plt.figure(figsize=(12.5, 9.2), dpi=200)
+gs = fig.add_gridspec(3, 2, height_ratios=[0.8, 0.5, 1.15], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
                       left=0.075, right=0.985, top=0.94, bottom=0.06)
 
 
@@ -42,62 +42,35 @@ def link(ax, a, b, text, dy=0.14, color=DARK, rad=0.0, va="bottom"):
 
 
 # ---------------- a  architecture
-a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(0, 9); a.axis("off")
+a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(0, 4.2); a.axis("off")
 INK = "#1F2A3C"
 
 
-def node(x, y, w, h, title, lines, badge=None, badge_color=TEAL, dashed=False):
-    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=INK,
-                               lw=1.5, ls=(0, (5, 3)) if dashed else "-"))
-    top = y + h
-    a.text(x + w / 2, top - 0.48, title, ha="center", va="center", fontsize=12.5, fontweight="bold", color=INK)
+def node(x, y, w, h, title, lines):
+    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=INK, lw=1.4))
+    a.text(x + w / 2, y + h - 0.55, title, ha="center", va="center", fontsize=13, fontweight="bold", color=INK)
     for k, line in enumerate(lines):
-        a.text(x + w / 2, top - 1.08 - 0.46 * k, line, ha="center", va="center", fontsize=9.8, color="#333C4A")
-    if badge:
-        a.text(x + w / 2, y + 0.38, badge, ha="center", va="center", fontsize=8.8, fontweight="bold", color=badge_color,
-               bbox=dict(boxstyle="round,pad=0.35", fc=badge_color + "22", ec="none"))
+        a.text(x + w / 2, y + h - 1.25 - 0.5 * k, line, ha="center", va="center", fontsize=10.5, color="#333C4A")
 
 
-def path(points, color, text=None, tpos=None, dashed=False, ha="center"):
-    for k in range(len(points) - 1):
-        last = k == len(points) - 2
-        a.add_patch(FancyArrowPatch(points[k], points[k + 1], arrowstyle="-|>" if last else "-", mutation_scale=16,
-                                    lw=2.0, color=color, ls=(0, (4, 3)) if dashed else "-", shrinkA=0, shrinkB=0,
-                                    capstyle="round"))
-    if text:
-        a.text(*tpos, text, ha=ha, va="center", fontsize=9.5, fontweight="bold", color=color)
+def arrow(p0, p1, text, ty):
+    a.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=16, lw=1.6, color=NAVY, shrinkA=0, shrinkB=0))
+    a.text((p0[0] + p1[0]) / 2, ty, text, ha="center", va="center", fontsize=10.5, color=NAVY)
 
 
-# nodes
-node(0.2, 5.6, 3.3, 2.5, "OpenBCI headset", ["8-channel EEG acquisition", "LSL EEG stream"])
-node(5.6, 5.2, 3.6, 3.3, "urCCA decoder", ["signal preprocessing", "model fitted on the current trial", "correlation with 16 codes"], "ONLINE · ZERO TRAINING")
-node(12.5, 5.6, 3.3, 2.5, "Unity game", ["16 c-VEP targets", "cue, feedback and car control"])
-node(0.2, 0.6, 3.6, 2.5, "Lab Recorder", ["synchronised EEG + markers", "XDF recording"], "OPTIONAL", VIOLET, dashed=True)
-node(5.6, 0.6, 3.6, 2.5, "Model training", ["labelled XDF trials", "person-specific rCCA model"], "OPTIONAL", VIOLET, dashed=True)
-# online path
-path([(3.5, 7.2), (5.6, 7.2)], TEAL, "EEG over LSL", (4.55, 7.55))
-path([(9.2, 6.2), (12.5, 6.2)], TEAL, "decoded target over UDP", (10.85, 5.8))
-# synchronisation
-path([(12.5, 7.4), (9.2, 7.4)], NAVY, "trial markers over UDP", (10.85, 7.78))
-# optional recording / calibrated mode
-path([(1.3, 5.6), (1.3, 3.1)], VIOLET, "EEG stream", (1.5, 4.85), dashed=True, ha="left")
-path([(14.2, 5.6), (14.2, 4.2), (2.9, 4.2), (2.9, 3.1)], VIOLET, "cue and trial labels over LSL", (11.3, 4.5), dashed=True)
-path([(3.8, 1.85), (5.6, 1.85)], VIOLET, "XDF file", (4.7, 2.2), dashed=True)
-path([(7.4, 3.1), (7.4, 5.2)], VIOLET, "load trained model", (7.65, 3.65), dashed=True, ha="left")
-# legend
-a.add_patch(FancyBboxPatch((10.9, 0.75), 4.9, 2.2, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec="#C9D1DB", lw=1.0))
-for k, (col, lab, dash) in enumerate([(TEAL, "online decoding path", False), (NAVY, "synchronisation", False),
-                                      (VIOLET, "optional: recording and calibrated mode", True)]):
-    yy = 2.5 - 0.62 * k
-    a.plot([11.2, 12.0], [yy, yy], color=col, lw=2.2, ls=(0, (4, 3)) if dash else "-")
-    a.text(12.2, yy, lab, va="center", fontsize=8.8, color="#333C4A")
+Y0, H = 1.0, 2.2
+node(0.3, Y0, 3.6, H, "EEG headset", ["OpenBCI Cyton", "8 channels"])
+node(6.2, Y0, 3.6, H, "Decoder", ["zero-training urCCA", "one decision per trial"])
+node(12.1, Y0, 3.6, H, "Unity game", ["16 flickering targets", "car drives to decoded target"])
+arrow((3.9, 2.1), (6.2, 2.1), "EEG", 2.45)
+arrow((12.1, 2.55), (9.8, 2.55), "trial markers", 2.85)
+arrow((9.8, 1.65), (12.1, 1.65), "decoded target", 1.35)
 header(a, "a", "Closed-loop architecture")
-a.text(8, 0.05, "EEG = electroencephalography;  LSL = Lab Streaming Layer;  UDP = User Datagram Protocol;  XDF = Extensible Data Format", ha="center", fontsize=8.2, color="#555555")
 
 # ---------------- b  one trial
 b = fig.add_subplot(gs[1, :]); b.set_xlim(0, 16); b.set_ylim(0, 2); b.axis("off")
 phases = [("Choose a target", "2D view", 2.4, "#E3E7EC", DARK), ("Targets flicker, eyes stay on target", "8.4 s = 4 code cycles", 6.6, NAVY, "white"),
-          ("Decode", "one decision", 1.7, TEAL, "white"), ("Feedback", "car drives to target", 3.4, "#C9E7E1", DARK),
+          ("Decode", "one decision", 1.7, "#5B7591", "white"), ("Feedback", "car drives to target", 3.4, "#E3E7EC", DARK),
           ("Rest", "blink", 1.3, "#E3E7EC", DARK)]
 x = 0.3
 for name, sub, w, col, tc in phases:
@@ -129,9 +102,9 @@ steps = [("1", "EEG of this trial", "8 channels × 8.4 s"),
          ("4", "Decision", "highest correlation = selected target")]
 y = 9.7
 for n, t, s_ in steps:
-    d.add_patch(FancyBboxPatch((0.4, y - 1.9), 9.2, 1.9, boxstyle="round,pad=0.02,rounding_size=0.12", fc="#F3F8F7", ec=TEAL, lw=0.9))
+    d.add_patch(FancyBboxPatch((0.4, y - 1.9), 9.2, 1.9, boxstyle="round,pad=0.02,rounding_size=0.12", fc="white", ec=INK, lw=1.0))
     d.text(1.1, y - 0.95, n, ha="center", va="center", color="white", fontweight="bold", fontsize=10,
-           bbox=dict(boxstyle="circle,pad=0.35", fc=TEAL, ec="none"))
+           bbox=dict(boxstyle="circle,pad=0.35", fc=NAVY, ec="none"))
     d.text(1.9, y - 0.5, t, va="center", fontsize=10, fontweight="bold", color=DARK)
     d.text(1.9, y - 1.3, s_, va="center", fontsize=8.5, color=DARK, linespacing=1.3)
     if n != "4":

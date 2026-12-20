@@ -1,22 +1,27 @@
-# Game-BCI: a brain-controlled game using code-modulated visual evoked potentials
-
-A real-time brain-computer interface (BCI) in which a player steers a car by looking at a target.
-The system reads the player's electroencephalography (EEG) signal, works out which of 16 flickering
-targets the player is looking at, and sends that target to a Unity game, where the car drives there.
-It needs **no calibration session**: a new player can start immediately.
-
+# BCI Unity Game
 ## Demo
+Built a real-time cVEP-based brain-computer interface (BCI) system that detects the visual target a user is focusing on and sends the decoded command to a Unity simulation, where a vehicle automatically navigates to the selected target.
+
+Repositories used by this demo:
+
+- [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity): The Python backend containing the cVEP decoder, speller, configuration files, and data pipeline.
+- [cvep-orchestrator](https://github.com/VarshaRdas/cvep-orchestrator): A standalone orchestrator that automates the zero-training cVEP Unity startup workflow. It coordinates the existing Dareplane decoder and Unity speller modules, waits for live OpenBCI EEG over LSL, launches Unity, and sends the commands that would otherwise be clicked manually in Control Room.
 
 https://github.com/user-attachments/assets/c96b3f29-19fc-4997-954b-4203ca7358d5
+
+## Overview
+
+The system reads the player's electroencephalography (EEG) signal, works out which of 16 flickering targets the
+player is looking at, and sends that target to the game. It needs **no calibration session**: a new player can
+start immediately.
 
 ## How it works
 
 ![System overview](docs/figures/system_overview.png)
 
 **Figure 1. System overview.**
-**a**, Closed-loop architecture. The headset streams EEG to the decoder, the game sends trial markers, and the decoder
-returns the decoded target to the game (solid lines). Recording a session and training a person-specific model are
-optional and not needed for normal play (dashed lines).
+**a**, Closed-loop architecture. The headset streams the electroencephalography (EEG) signal to the decoder, the game
+sends trial markers, and the decoder returns the decoded target to the game.
 **b**, One trial is one selection: the targets flicker for 8.4 s, then one decision is made.
 **c**, Each target flickers with its own pseudo-random binary code (code-modulated visual evoked potentials, c-VEP).
 The codes are known to the decoder, which is what makes decoding without calibration possible.

@@ -9,239 +9,85 @@ Repositories used by this demo:
 
 https://github.com/user-attachments/assets/c96b3f29-19fc-4997-954b-4203ca7358d5
 
-
-
-This project uses Unity as the game frontend and a Python cVEP pipeline as the decoder/speller backend.
-
-The full program uses:
-
-- `BCI_Unity_Build_Game.app`: Unity game frontend for Game Mode.
-- `BCI_Unity_Build_Test.app`: Unity game frontend for Test Mode.
-- `cVEP-Unity`: Python cVEP decoder, speller, configuration files, and data pipeline.
-
-The Unity source code is available in `Game-BCI`, but it is not required if you already have the `.app` files.
-
-## Required Files
-
-Make sure you have the Unity app files:
-
-```text
-BCI_Unity_Build_Game.app
-BCI_Unity_Build_Test.app
-```
-
-Clone the Python backend:
-
-```bash
-git clone https://github.com/Mango-Wang2024/cVEP-Unity.git
-```
-
-After setup, the folder/files should look like this:
-
-```text
-your_workspace/
-├── BCI_Unity_Build_Game.app
-├── BCI_Unity_Build_Test.app
-└── cVEP-Unity/
-```
-
-## Optional: Unity Source Code
-> **Important:** If you already have the `.app` files, you do not need this section. You only need this section if you want to inspect, modify, or rebuild the Unity project.
-
-If you want to inspect or modify the Unity project, clone the Unity source code with submodules:
-
-```bash
-git clone --recurse-submodules https://github.com/Mango-Wang2024/Game-BCI.git
-```
-
-If you already cloned `Game-BCI` without submodules, run:
-
-```bash
-cd Game-BCI
-git submodule update --init --recursive
-```
-
-This downloads the `MobileUIButtons` submodule.
-
-## Prerequisites
-
-Before starting, make sure you have:
-
-- OpenBCI installed and connected.
-- The Unity app files:
-  - `BCI_Unity_Build_Game.app`
-  - `BCI_Unity_Build_Test.app`
-- The Python backend repository cloned:
-  - `cVEP-Unity`
-- The correct Conda environment installed.
-
-------------------------------------------------------------------------
-
-# Step 1. Configure OpenBCI
-
-1. Open **OpenBCI GUI**.
-2. Go to **Hardware Settings**.
-3. Set the hardware to **X1**.
-4. Check the EEG signal quality.
-   - The voltage on each channel should ideally stay below **60 µVrms**.
-5. Confirm that all EEG channels have good signal quality.
-6. Change **Networking** to **LSL**.
-7. Set the data type of **obci_eeg1** to **TimeSeriesRaw**.
-
-------------------------------------------------------------------------
-
-# Step 2. Start Lab Recorder
-
-Open **Lab Recorder**.
-
-It is recommended to save recordings in a fixed directory, for example
-the `data` folder inside `cVEP-Unity`.
-
-Before starting a new recording, remove any old XDF files from the
-directory to avoid confusion.
-
-**Do not start recording yet.**
-
-------------------------------------------------------------------------
-
-# Step 3. Open the Checkpoint Terminal
-
-Open the first terminal and run:
-
-```bash
-tail -n 100 -f /<your_path>/cVEP-Unity/cvep_speller_env/dp-control-room/dareplane_cr_all.log | grep '\[CHECK\]'
-```
-
-Replace `<your_path>` with the actual path on your computer.
-
-This terminal displays checkpoint messages to verify that both the UDP
-communication and the LSL stream are working correctly.
-
-> **Note:** During **Step 5**, every button click generates checkpoint
-> messages. You can ignore most of them. The only checkpoint you need to
-> pay attention to is the one that appears after clicking **CONNECT
-> DECODER**.
-
-------------------------------------------------------------------------
-
-# Step 4. Start the Control Room
-
-Open a second terminal.
-
-Activate your Conda environment:
-
-```bash
-conda activate <your_env_name>
-```
-
-Go to the control-room directory:
-
-```bash
-cd <your_path>/cVEP-Unity/cvep_speller_env/dp-control-room
-```
-
-Start the control room:
-
-```bash
-python -m control_room.main --setup_cfg_path=configs/cvep_speller.toml
-```
-
-Replace `<your_env_name>` and `<your_path>` with your own values.
-
-------------------------------------------------------------------------
-
-# Step 5. Connect the Decoder
-
-Launch the Game first, but do not start it now.
-Open the provided app file:
-
-```text
-BCI_Unity_Build_Game.app
-```
-
-Open the **Dareplane UI** in your browser.
-
-Click the buttons in the following order:
-
-1. **FIT MODEL**
-2. **UNITY ONLINE**
-3. **LOAD MODEL**
-4. **CONNECT DECODER**
-
-Wait until the following message appears in the **CHECK** terminal:
-
-```text
-... is pressed
-```
-
-5. **DECODE ONLINE**
-
-------------------------------------------------------------------------
-
-# (Optional) Step 6. Start Recording
-
-> **Important:** This step is only needed if you want to save an XDF file for later EEG signal analysis.
-
-Go back to **Lab Recorder**.
-
-1. Click **Update**.
-2. Select all **three streams**.
-3. Click **Start**.
-
-The XDF recording will begin.
-
-------------------------------------------------------------------------
-
-# Step 7. Go back to the Game
-
-Press **C** to start the game.
-
-------------------------------------------------------------------------
-
-# Step 8. Play the Game
-
-For each trial:
-
-1. The game first enters the **2D view**. Choose one target.
-2. Keep your eyes fixed on the number of the selected target throughout
-   the flashing period.
-3. After the flashing ends, the predicted target will be highlighted
-   with a **blue marker**. The game will then switch to the **3D view**,
-   and the car will automatically move to the center of the predicted target.
-4. After each flashing period, you may blink and relax your eyes before
-   the next trial begins.
-5. After all **16 trials** have been completed, an accuracy plot will
-   be displayed. The predicted targets will be compared with the ground
-   truth for all 16 trials.
-
-------------------------------------------------------------------------
-
-# Test Mode
-
-The workflow in **Test Mode** is identical to **Game Mode**, except that
-the game does not switch to the **3D view** and the car does not move.
-
-Open the provided test app file:
-
-```text
-BCI_Unity_Build_Test.app
-```
-
-In **Test Mode**:
-
-- The car does not move.
-- The predicted target is highlighted with a blue cue.
-- This mode allows decoder accuracy to be evaluated much faster
-  because there is no waiting for the car animation.
-
-------------------------------------------------------------------------
-
-# Notes
-
-- Always verify EEG signal quality before starting.
-- Wait for the **"... is pressed"** checkpoint before clicking
-  **DECODE ONLINE**.
-- Always select all **three** LSL streams before starting Lab Recorder.
-- Remove old XDF files before recording a new session.
-- Avoid overloading the computer or allowing it to overheat, as this
-  can directly reduce decoding accuracy.
+## Overview
+
+The system reads the player's electroencephalography (EEG) signal, works out which of 16 flickering targets the
+player is looking at, and sends that target to the game. It needs **no calibration session**: a new player can
+start immediately.
+
+## How it works
+
+![System overview](docs/figures/system_overview.png)
+
+**Figure 1. System overview.**
+**a**, Closed-loop architecture. The headset streams the electroencephalography (EEG) signal over the Lab Streaming
+Layer (LSL) to the decoder, the game sends trial markers over the User Datagram Protocol (UDP), and the decoder returns
+the predicted target to the game. The calibration path (recording a session to an Extensible Data Format (XDF) file and
+training a person-specific model) is optional: the game is normally played without calibration.
+**b**, One trial is one selection. In the first trial the targets flicker for the full 12 s (warm-up, no early stopping).
+In later trials the decoder checks its confidence every 0.1 s from 7.0 s on and decides as soon as it reaches 95 %,
+at the latest after 8.4 s (early stopping).
+**c**, Each target flickers with its own pseudo-random binary code (code-modulated visual evoked potentials, c-VEP).
+The codes are known to the decoder, which is what makes decoding without calibration possible.
+**d**, The decoder, unsupervised reconvolution canonical correlation analysis (urCCA), fits its model on the EEG of the
+current trial and selects the code that explains the EEG best.
+
+| Component | Implementation |
+|---|---|
+| Stimulus | 16 targets, modulated Gold codes, 126 bits at 60 Hz (one cycle = 2.1 s) |
+| Recording | OpenBCI Cyton, 8 EEG channels, streamed with the Lab Streaming Layer (LSL) |
+| Preprocessing | 50 Hz notch, 6 to 40 Hz band-pass, resampled to 60 Hz |
+| Decoder | urCCA from the `pyntbci` library, zero training, one decision per trial, early stopping between 7.0 and 8.4 s |
+| Game | Unity; 2D target view for selection, 3D view in which the car drives to the decoded target |
+| Communication | User Datagram Protocol (UDP) messages between Unity and the decoder |
+
+## How the decoder behaves
+
+Three properties of the current configuration are worth knowing, because they determine the performance.
+
+1. **It is zero-training.** The decoder is never calibrated on the player. It knows only the 16 flicker codes
+   and learns the player's brain response from the EEG of the trial it is decoding.
+2. **Every trial is decoded on its own.** Nothing learned in one trial is carried over to the next
+   (`zero_training_cumulative_updates = false` in the decoder configuration). The last trial of a session is
+   therefore decoded exactly as well as the first.
+3. **Accuracy is set by the trial length.** Because the model is fitted on a single trial, longer trials give
+   more flashes to learn from. In our online tests with 16 trials per condition, 6 were correct with 4.2 s trials,
+   9 with 6.3 s and 14 with 8.4 s (single sessions). This is why the game keeps trials long: early stopping is only allowed
+   after 7.0 s, a trial ends at 8.4 s at the latest, and the first trial is a 12 s warm-up.
+
+## Offline validation and outlook
+
+The decoder was validated offline on a public dataset of 30 people (Thielen et al. 2021) in a separate repository,
+[cvep-rcca-vs-deep](https://github.com/Mango-Wang2024/cvep-rcca-vs-deep), which also compares it with a deep neural network (EEGNet).
+
+![Offline validation](docs/figures/offline_validation.png)
+
+**Figure 2. Offline validation on public data (30 people, 19 targets).**
+Left, the calibrated variant (rCCA) reproduces published accuracy. The 0.15 s delay used in the live system
+compensates a hardware lag of this setup and does not transfer to other datasets.
+Right, the zero-training variant used in this game (solid lines) needs long trials, as observed online.
+Letting it learn across trials (dashed lines) makes short trials sufficient.
+
+This points to two improvements for the game, neither of which needs a calibration session:
+
+- **Learning across trials.** On the public data this raised accuracy from 58 % to 71 % with 4.2 s trials and from 83 % to 97 % with 10.5 s trials.
+- **Starting from a model trained on other people.** A calibrated model transferred to unseen people reached 75 % with 4.2 s trials, compared with 57 % for the zero-training decoder.
+
+## Repositories
+
+| Repository | Content |
+|---|---|
+| Game-BCI (this repository) | Unity game: stimulus presentation, trial logic, car navigation |
+| [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity) | Python back end: decoder, configuration files and data pipeline |
+| [cvep-orchestrator](https://github.com/VarshaRdas/cvep-orchestrator) | Automates the start-up: waits for the EEG stream, launches Unity and sends the start commands |
+| [cvep-rcca-vs-deep](https://github.com/Mango-Wang2024/cvep-rcca-vs-deep) | Offline validation on public data and comparison with EEGNet |
+
+## Running the system
+
+Installation and step-by-step operation (OpenBCI configuration, decoder start-up, Game Mode and Test Mode)
+are described in **[docs/SETUP.md](docs/SETUP.md)**.
+
+## References
+
+- Thielen J., Marsman P., Farquhar J., Desain P. (2021). From full calibration to zero training for a code-modulated visual evoked potentials for brain-computer interface. *Journal of Neural Engineering* 18, 056007. <https://doi.org/10.1088/1741-2552/abecef>
+- Thielen J., Sosulski J., Tangermann M. (2024). Exploring new territory: calibration-free decoding for c-VEP BCI. arXiv:2403.15521. <https://arxiv.org/abs/2403.15521>

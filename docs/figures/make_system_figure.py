@@ -45,7 +45,9 @@ def link(ax, a, b, text, dy=0.14, color=DARK, rad=0.0, va="bottom"):
 # ---------------- a  architecture
 a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(-0.1, 8.5); a.axis("off")
 INK = "#1F2A3C"
-ONL, SYN, CAL = "#1F3A5F", "#5B9BD5", "#2A9D8F"
+ONL, SYN, CAL = "#178A78", "#3F51A3", "#DBA032"
+TXT = {ONL: "#178A78", SYN: "#3F51A3", CAL: "#B07A10"}
+BADGE = {ONL: "#DCF2EE", CAL: "#FDF0D5"}
 a.add_patch(Rectangle((0, -0.1), 16, 8.6, fc="#F7F9FC", ec="none", zorder=0))
 PAD = 0.04   # FancyBboxPatch pad, so arrows stop exactly at the visible border
 
@@ -58,8 +60,8 @@ def node(x, y, w, h, title, lines, badge=None, color=ONL):
     for k, line in enumerate(lines):
         a.text(x + w / 2, top - 0.9 - 0.36 * k, line, ha="center", va="center", fontsize=10, color="#333C4A", zorder=4)
     if badge:
-        a.text(x + w / 2, y + 0.38, badge, ha="center", va="center", fontsize=9, fontweight="bold", color=color, zorder=4,
-               bbox=dict(boxstyle="round,pad=0.3", fc=color + "22", ec="none"))
+        a.text(x + w / 2, y + 0.38, badge, ha="center", va="center", fontsize=9, fontweight="bold", color=TXT[color], zorder=4,
+               bbox=dict(boxstyle="round,pad=0.3", fc=BADGE[color], ec="none"))
 
 
 def route(points, color):
@@ -71,7 +73,7 @@ def route(points, color):
 
 
 def label(x, y, text, color, ha="center"):
-    a.text(x, y, text, ha=ha, va="center", fontsize=9.8, fontweight="bold", color=color, zorder=4)
+    a.text(x, y, text, ha=ha, va="center", fontsize=9.8, fontweight="bold", color=TXT.get(color, color), zorder=4)
 
 
 # boxes: (x, y, w, h)
@@ -96,7 +98,7 @@ route([(7.85, T(TRN)), (7.85, B(DEC))], CAL); label(8.05, 4.45, "load trained mo
 # legend
 a.add_patch(FancyBboxPatch((10.2, 1.6), 3.5, 1.6, boxstyle="round,pad=0.04,rounding_size=0.1", fc="white", ec="#C9D1DB",
                            lw=1.0, zorder=3))
-for k, (col, lab) in enumerate([(ONL, "online decoding path"), (SYN, "shared synchronisation"), (CAL, "calibration path only")]):
+for k, (col, lab) in enumerate([(CAL, "calibration path only"), (ONL, "online decoding path"), (SYN, "shared synchronisation")]):
     yy = 2.85 - 0.45 * k
     a.plot([10.5, 11.2], [yy, yy], color=col, lw=2.2, solid_capstyle="butt", zorder=4)
     a.text(11.45, yy, lab, va="center", fontsize=9.5, color="#333C4A", zorder=4)

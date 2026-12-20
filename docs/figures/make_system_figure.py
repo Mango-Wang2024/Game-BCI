@@ -67,8 +67,8 @@ def node(x, y, w, h, title, lines, badge=None, color=ONL):
 def route(points, color):
     if len(points) > 2:
         xs, ys = zip(*points[:-1])
-        a.plot(xs, ys, color=color, lw=2.0, solid_joinstyle="miter", solid_capstyle="butt", zorder=2)
-    a.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>", mutation_scale=18, lw=2.0, color=color,
+        a.plot(xs, ys, color=color, lw=1.4, solid_joinstyle="miter", solid_capstyle="butt", zorder=2)
+    a.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>", mutation_scale=14, lw=1.4, color=color,
                                 shrinkA=0, shrinkB=0, capstyle="butt", joinstyle="miter", zorder=2))
 
 
@@ -100,7 +100,7 @@ a.add_patch(FancyBboxPatch((10.2, 1.6), 3.5, 1.6, boxstyle="round,pad=0.04,round
                            lw=1.0, zorder=3))
 for k, (col, lab) in enumerate([(CAL, "calibration path only"), (ONL, "online decoding path"), (SYN, "shared synchronisation")]):
     yy = 2.85 - 0.45 * k
-    a.plot([10.5, 11.2], [yy, yy], color=col, lw=2.2, solid_capstyle="butt", zorder=4)
+    a.plot([10.5, 11.2], [yy, yy], color=col, lw=1.6, solid_capstyle="butt", zorder=4)
     a.text(11.45, yy, lab, va="center", fontsize=9.5, color="#333C4A", zorder=4)
 header(a, "a", "Closed-loop architecture")
 

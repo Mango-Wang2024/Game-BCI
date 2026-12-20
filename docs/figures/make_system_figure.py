@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
-NAVY, TEAL, VIOLET, GREY, DARK = "#27496D", "#1B9E8A", "#8E7CC3", "#A9B4C2", "#222222"
+NAVY, TEAL, VIOLET, GREY, DARK = "#27496D", "#1B9E8A", "#64748B", "#A9B4C2", "#222222"
 plt.rcParams.update({"font.size": 9.5, "font.family": ["Liberation Sans", "DejaVu Sans"], "axes.linewidth": 0.6})
 ROOT = Path(__file__).resolve().parents[2]
 codes = json.load(open(ROOT / "Assets" / "Resources" / "cvep_codes_unity.json"))

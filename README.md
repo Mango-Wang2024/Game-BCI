@@ -4,7 +4,7 @@ Built a real-time cVEP-based brain-computer interface (BCI) system that detects 
 
 Repositories used by this demo:
 
-- [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity): Python back end with the decoder.
+- [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity): The Python backend containing the cVEP decoder, speller, configuration files, and data pipeline.
 - [cvep-orchestrator](https://github.com/VarshaRdas/cvep-orchestrator): starts the system for you. Run it with the headset streaming; it waits for the EEG, opens the game and starts the decoder, so you only press **C** in the game and play.
 
 https://github.com/user-attachments/assets/c96b3f29-19fc-4997-954b-4203ca7358d5

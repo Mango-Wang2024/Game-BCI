@@ -11,14 +11,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
-NAVY, TEAL, VIOLET, GREY, DARK = "#27496D", "#1B9E8A", "#64748B", "#A9B4C2", "#222222"
+NAVY, TEAL, VIOLET, GREY, DARK = "#1F3A5F", "#1F3A5F", "#9AA4B1", "#A9B4C2", "#222222"
+SKY = "#5B9BD5"
 plt.rcParams.update({"font.size": 9.5, "font.family": ["Liberation Sans", "DejaVu Sans"], "axes.linewidth": 0.6})
 ROOT = Path(__file__).resolve().parents[2]
 codes = json.load(open(ROOT / "Assets" / "Resources" / "cvep_codes_unity.json"))
 V = np.array([codes[f"code{k}"] for k in codes["subset"]])
 
 fig = plt.figure(figsize=(12.5, 11.4), dpi=200)
-gs = fig.add_gridspec(3, 2, height_ratios=[1.8, 0.55, 1.15], width_ratios=[1.0, 1.05], hspace=0.5, wspace=0.14,
+gs = fig.add_gridspec(3, 2, height_ratios=[1.8, 0.6, 1.15], width_ratios=[1.0, 1.05], hspace=0.5, wspace=0.14,
                       left=0.075, right=0.985, top=0.94, bottom=0.06)
 
 
@@ -78,37 +79,43 @@ node(12.6, 5.9, 3.1, 1.7, "Unity application", ["16 c-VEP targets", "cue, feedba
 node(0.4, 1.0, 3.3, 2.0, "Lab Recorder", ["synchronised EEG + markers", "XDF recording"], "CALIBRATION", VIOLET)
 node(6.2, 1.0, 3.3, 2.0, "Model training", ["labelled XDF trials", "person-specific rCCA model"], "CALIBRATION", VIOLET)
 route([(3.5, 7.1), (6.2, 7.1)], TEAL); label(4.85, 7.4, "EEG over LSL", TEAL)
-route([(12.6, 7.1), (9.5, 7.1)], NAVY); label(11.05, 7.4, "trial markers over UDP", NAVY)
+route([(12.6, 7.1), (9.5, 7.1)], SKY); label(11.05, 7.4, "trial markers over UDP", SKY)
 route([(9.5, 6.3), (12.6, 6.3)], TEAL); label(11.05, 5.98, "predicted target over UDP", TEAL)
 route([(1.6, 5.9), (1.6, 3.0)], VIOLET); label(1.8, 4.9, "EEG stream", VIOLET, "left")
 route([(14.15, 5.9), (14.15, 4.1), (3.0, 4.1), (3.0, 3.0)], VIOLET); label(8.1, 4.38, "cue and trial labels over LSL", VIOLET, "left")
 route([(3.7, 2.0), (6.2, 2.0)], VIOLET); label(4.95, 2.3, "XDF file", VIOLET)
 route([(7.85, 3.0), (7.85, 5.55)], VIOLET, dashed=True); label(8.1, 4.95, "load trained model", VIOLET, "left")
 a.add_patch(FancyBboxPatch((11.5, 1.25), 4.0, 1.5, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec="#C9D1DB", lw=1.0))
-for k, (col, lab) in enumerate([(VIOLET, "calibration path only"), (TEAL, "online decoding path"), (NAVY, "shared synchronisation")]):
+for k, (col, lab) in enumerate([(VIOLET, "calibration path only"), (TEAL, "online decoding path"), (SKY, "shared synchronisation")]):
     yy = 2.42 - 0.42 * k
     a.plot([11.8, 12.5], [yy, yy], color=col, lw=2.2)
     a.text(12.75, yy, lab, va="center", fontsize=9.5, color="#333C4A")
 header(a, "a", "Closed-loop architecture")
 
 # ---------------- b  one trial
-b = fig.add_subplot(gs[1, :])
-LIGHT = "#8FA6BF"
-b.barh(1, 12.0, height=0.55, color=NAVY)
-b.barh(0, 7.0, height=0.55, color=NAVY)
-b.barh(0, 1.4, left=7.0, height=0.55, color=LIGHT)
-b.text(6.0, 1, "targets flicker for the full 12 s, no early stopping", ha="center", va="center", color="white", fontsize=10.5)
-b.text(3.5, 0, "targets flicker for at least 7.0 s", ha="center", va="center", color="white", fontsize=10.5)
-b.text(8.55, 0, "early-stopping window: decision as soon as confidence reaches 95 %\n(checked every 0.1 s), at the latest after 8.4 s",
-       ha="left", va="center", fontsize=10, color=DARK, linespacing=1.35)
-b.set_yticks([1, 0], ["Trial 1 (warm-up)", "Later trials"], fontsize=10.5)
-b.set_xlim(0, 14.6); b.set_ylim(-0.55, 1.55)
-b.set_xticks([0, 2.1, 4.2, 6.3, 7.0, 8.4, 10.5, 12.0], ["0", "2.1", "4.2", "6.3", "7.0", "8.4", "10.5", "12.0"])
-b.set_xlabel("Stimulation time in one trial (s); one code cycle = 2.1 s")
-b.spines[["top", "right", "left"]].set_visible(False); b.tick_params(left=False)
-b.spines["bottom"].set_bounds(0, 12.0)
-_p = b.get_position(); b.set_position([0.14, _p.y0 + 0.03, _p.width - 0.065, _p.height - 0.012])
-header(b, "b", "One trial: stimulation time and early stopping", dy=0.012)
+b = fig.add_subplot(gs[1, :]); b.set_xlim(0, 16); b.set_ylim(-0.35, 2.3); b.axis("off")
+LIGHT, PALE = "#5B7591", "#E3E7EC"
+x0 = 0.3
+phases = [("Rest", "2 s (from trial 2)", 1.6, PALE, DARK),
+          ("Targets flicker, eyes stay on target", "at least 7.0 s", 5.6, NAVY, "white"),
+          ("Early stopping", "7.0 to 8.4 s", 1.9, LIGHT, "white"),
+          ("Feedback", "0.7 s", 1.4, PALE, DARK),
+          ("Car drives to target", "drive view", 3.0, PALE, DARK),
+          ("Arrival", "1 s", 1.4, PALE, DARK)]
+x = x0
+edges = {}
+for name, sub, w, col, tc in phases:
+    b.add_patch(Rectangle((x, 0.75), w - 0.06, 1.0, fc=col, ec="white", lw=1))
+    b.text(x + w / 2, 1.4, name, ha="center", va="center", fontsize=10, fontweight="bold", color=tc)
+    b.text(x + w / 2, 1.05, sub, ha="center", va="center", fontsize=8.8, color=tc)
+    edges[name] = (x, x + w)
+    x += w
+b.annotate("", (x, 0.55), (x0, 0.55), arrowprops=dict(arrowstyle="-|>", lw=0.8, color=DARK))
+b.text(8, 0.2, "Decision as soon as confidence reaches 95 % (checked every 0.1 s), at the latest at 8.4 s. "
+       "Trial 1 is a 12 s warm-up without early stopping.", ha="center", fontsize=9, color=DARK)
+b.text(8, -0.2, "One trial = one selection. A session is a sequence of trials (16 in the demo).", ha="center",
+       fontsize=9, color=DARK)
+header(b, "b", "One trial")
 
 # ---------------- c  codes
 c = fig.add_subplot(gs[2, 0])

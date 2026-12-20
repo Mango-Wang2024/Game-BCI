@@ -24,7 +24,9 @@ start immediately.
 Layer (LSL) to the decoder, the game sends trial markers over the User Datagram Protocol (UDP), and the decoder returns
 the predicted target to the game. The calibration path (recording a session to an Extensible Data Format (XDF) file and
 training a person-specific model) is optional: the game is normally played without calibration.
-**b**, One trial is one selection: the targets flicker for 8.4 s, then one decision is made.
+**b**, One trial is one selection. In the first trial the targets flicker for the full 12 s (warm-up, no early stopping).
+In later trials the decoder checks its confidence every 0.1 s from 7.0 s on and decides as soon as it reaches 95 %,
+at the latest after 8.4 s (early stopping).
 **c**, Each target flickers with its own pseudo-random binary code (code-modulated visual evoked potentials, c-VEP).
 The codes are known to the decoder, which is what makes decoding without calibration possible.
 **d**, The decoder, unsupervised reconvolution canonical correlation analysis (urCCA), fits its model on the EEG of the
@@ -35,7 +37,7 @@ current trial and selects the code that explains the EEG best.
 | Stimulus | 16 targets, modulated Gold codes, 126 bits at 60 Hz (one cycle = 2.1 s) |
 | Recording | OpenBCI Cyton, 8 EEG channels, streamed with the Lab Streaming Layer (LSL) |
 | Preprocessing | 50 Hz notch, 6 to 40 Hz band-pass, resampled to 60 Hz |
-| Decoder | urCCA from the `pyntbci` library, zero training, one decision per 8.4 s trial |
+| Decoder | urCCA from the `pyntbci` library, zero training, one decision per trial, early stopping between 7.0 and 8.4 s |
 | Game | Unity; 2D target view for selection, 3D view in which the car drives to the decoded target |
 | Communication | User Datagram Protocol (UDP) messages between Unity and the decoder |
 
@@ -50,7 +52,8 @@ Three properties of the current configuration are worth knowing, because they de
    therefore decoded exactly as well as the first.
 3. **Accuracy is set by the trial length.** Because the model is fitted on a single trial, longer trials give
    more flashes to learn from. In our online tests with 16 trials per condition, 6 were correct with 4.2 s trials,
-   9 with 6.3 s and 14 with 8.4 s (single sessions). This is why a trial lasts 8.4 s.
+   9 with 6.3 s and 14 with 8.4 s (single sessions). This is why the game keeps trials long: early stopping is only allowed
+   after 7.0 s, a trial ends at 8.4 s at the latest, and the first trial is a 12 s warm-up.
 
 ## Offline validation and outlook
 

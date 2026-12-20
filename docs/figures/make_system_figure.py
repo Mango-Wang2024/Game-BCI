@@ -18,7 +18,7 @@ codes = json.load(open(ROOT / "Assets" / "Resources" / "cvep_codes_unity.json"))
 V = np.array([codes[f"code{k}"] for k in codes["subset"]])
 
 fig = plt.figure(figsize=(12.5, 11.4), dpi=200)
-gs = fig.add_gridspec(3, 2, height_ratios=[1.8, 0.5, 1.15], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
+gs = fig.add_gridspec(3, 2, height_ratios=[1.8, 0.55, 1.15], width_ratios=[1.0, 1.05], hspace=0.5, wspace=0.14,
                       left=0.075, right=0.985, top=0.94, bottom=0.06)
 
 
@@ -92,19 +92,23 @@ for k, (col, lab) in enumerate([(VIOLET, "calibration path only"), (TEAL, "onlin
 header(a, "a", "Closed-loop architecture")
 
 # ---------------- b  one trial
-b = fig.add_subplot(gs[1, :]); b.set_xlim(0, 16); b.set_ylim(0, 2); b.axis("off")
-phases = [("Choose a target", "2D view", 2.4, "#E3E7EC", DARK), ("Targets flicker, eyes stay on target", "8.4 s = 4 code cycles", 6.6, NAVY, "white"),
-          ("Decode", "one decision", 1.7, "#5B7591", "white"), ("Feedback", "car drives to target", 3.4, "#E3E7EC", DARK),
-          ("Rest", "blink", 1.3, "#E3E7EC", DARK)]
-x = 0.3
-for name, sub, w, col, tc in phases:
-    b.add_patch(Rectangle((x, 0.55), w - 0.06, 1.0, fc=col, ec="white", lw=1))
-    b.text(x + w / 2, 1.2, name, ha="center", va="center", fontsize=10, fontweight="bold", color=tc)
-    b.text(x + w / 2, 0.85, sub, ha="center", va="center", fontsize=8.5, color=tc)
-    x += w
-b.annotate("", (15.7, 0.3), (0.3, 0.3), arrowprops=dict(arrowstyle="-|>", lw=0.8, color=DARK))
-b.text(8, 0.02, "One trial = one selection. A session is a sequence of trials (16 in the demo).", ha="center", fontsize=9, color=DARK)
-header(b, "b", "One trial")
+b = fig.add_subplot(gs[1, :])
+LIGHT = "#8FA6BF"
+b.barh(1, 12.0, height=0.55, color=NAVY)
+b.barh(0, 7.0, height=0.55, color=NAVY)
+b.barh(0, 1.4, left=7.0, height=0.55, color=LIGHT)
+b.text(6.0, 1, "targets flicker for the full 12 s, no early stopping", ha="center", va="center", color="white", fontsize=10.5)
+b.text(3.5, 0, "targets flicker for at least 7.0 s", ha="center", va="center", color="white", fontsize=10.5)
+b.text(8.55, 0, "early-stopping window: decision as soon as confidence reaches 95 %\n(checked every 0.1 s), at the latest after 8.4 s",
+       ha="left", va="center", fontsize=10, color=DARK, linespacing=1.35)
+b.set_yticks([1, 0], ["Trial 1 (warm-up)", "Later trials"], fontsize=10.5)
+b.set_xlim(0, 14.6); b.set_ylim(-0.55, 1.55)
+b.set_xticks([0, 2.1, 4.2, 6.3, 7.0, 8.4, 10.5, 12.0], ["0", "2.1", "4.2", "6.3", "7.0", "8.4", "10.5", "12.0"])
+b.set_xlabel("Stimulation time in one trial (s); one code cycle = 2.1 s")
+b.spines[["top", "right", "left"]].set_visible(False); b.tick_params(left=False)
+b.spines["bottom"].set_bounds(0, 12.0)
+_p = b.get_position(); b.set_position([0.14, _p.y0 + 0.03, _p.width - 0.065, _p.height - 0.012])
+header(b, "b", "One trial: stimulation time and early stopping", dy=0.012)
 
 # ---------------- c  codes
 c = fig.add_subplot(gs[2, 0])
@@ -120,10 +124,10 @@ header(c, "c", "Stimulus: one binary code per target", dy=0.062)
 
 # ---------------- d  decoding principle
 d = fig.add_subplot(gs[2, 1]); d.set_xlim(0, 10); d.set_ylim(0, 10); d.axis("off")
-steps = [("1", "EEG of this trial", "8 channels × 8.4 s"),
+steps = [("1", "EEG of this trial", "8 channels, 7.0 to 8.4 s (12 s in trial 1)"),
          ("2", "For each of the 16 codes", "fit the model that best explains the EEG"),
          ("3", "Correlation per code", "how well does each code explain the EEG?"),
-         ("4", "Decision", "highest correlation = selected target")]
+         ("4", "Decision once confidence reaches 95 %", "highest correlation = selected target")]
 y = 9.7
 for n, t, s_ in steps:
     d.add_patch(FancyBboxPatch((0.4, y - 1.9), 9.2, 1.9, boxstyle="round,pad=0.02,rounding_size=0.12", fc="white", ec=INK, lw=1.0))

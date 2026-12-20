@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 codes = json.load(open(ROOT / "Assets" / "Resources" / "cvep_codes_unity.json"))
 V = np.array([codes[f"code{k}"] for k in codes["subset"]])
 
-fig = plt.figure(figsize=(12.5, 9.2), dpi=200)
-gs = fig.add_gridspec(3, 2, height_ratios=[1.25, 0.5, 1.0], width_ratios=[1.0, 1.05], hspace=0.5, wspace=0.14,
+fig = plt.figure(figsize=(12.5, 12.4), dpi=200)
+gs = fig.add_gridspec(3, 2, height_ratios=[2.25, 0.5, 1.0], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
                       left=0.075, right=0.985, top=0.94, bottom=0.06)
 
 
@@ -41,26 +41,58 @@ def link(ax, a, b, text, dy=0.14, color=DARK, rad=0.0, va="bottom"):
     ax.text((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + dy, text, ha="center", va=va, fontsize=10, color=color, linespacing=1.2)
 
 
-# ---------------- a  closed loop
-a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(0, 5.2); a.axis("off")
-W, H, Y = 2.9, 2.2, 2.6
-xs = [0.3, 4.5, 8.7, 12.8]
-box(a, xs[0], Y, W, H, "Unity game", "16 flickering\ntargets", NAVY)
-box(a, xs[1], Y, W, H, "Player", "looks at\none target", GREY)
-box(a, xs[2], Y, W, H, "EEG amplifier", "8 scalp\nelectrodes", GREY)
-box(a, xs[3], Y, W, H, "Python decoder", "identifies\nthe target", TEAL)
-ym = Y + H / 2
-link(a, (xs[0] + W + 0.05, ym), (xs[1] - 0.05, ym), "light")
-link(a, (xs[1] + W + 0.05, ym), (xs[2] - 0.05, ym), "brain\nsignal")
-link(a, (xs[2] + W + 0.05, ym), (xs[3] - 0.05, ym), "EEG")
-# return paths
-a.add_patch(FancyArrowPatch((xs[3] + W / 2, Y - 0.05), (xs[0] + W / 2 + 0.5, Y - 0.05), arrowstyle="-|>", mutation_scale=11,
-                            lw=1.3, color=TEAL, connectionstyle="bar,fraction=-0.085"))
-a.text(8, 0.55, "decoded target: the car drives there", ha="center", fontsize=11.5, color=TEAL)
-a.add_patch(FancyArrowPatch((xs[0] + W / 2 - 0.5, Y - 0.05), (xs[3] + W / 2 - 0.5, Y - 0.05), arrowstyle="-|>", mutation_scale=11,
-                            lw=1.0, color=NAVY, ls=(0, (4, 2)), connectionstyle="bar,fraction=0.045"))
-a.text(8, 1.93, "trial start and stop", ha="center", fontsize=10, color=NAVY)
-header(a, "a", "Closed loop: from the screen through the brain back to the game")
+# ---------------- a  architecture
+a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(0, 9); a.axis("off")
+INK = "#1F2A3C"
+
+
+def node(x, y, w, h, title, lines, badge=None, badge_color=TEAL, dashed=False):
+    a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=INK,
+                               lw=1.5, ls=(0, (5, 3)) if dashed else "-"))
+    top = y + h
+    a.text(x + w / 2, top - 0.48, title, ha="center", va="center", fontsize=12.5, fontweight="bold", color=INK)
+    for k, line in enumerate(lines):
+        a.text(x + w / 2, top - 1.08 - 0.46 * k, line, ha="center", va="center", fontsize=9.8, color="#333C4A")
+    if badge:
+        a.text(x + w / 2, y + 0.38, badge, ha="center", va="center", fontsize=8.8, fontweight="bold", color=badge_color,
+               bbox=dict(boxstyle="round,pad=0.35", fc=badge_color + "22", ec="none"))
+
+
+def path(points, color, text=None, tpos=None, dashed=False, ha="center"):
+    for k in range(len(points) - 1):
+        last = k == len(points) - 2
+        a.add_patch(FancyArrowPatch(points[k], points[k + 1], arrowstyle="-|>" if last else "-", mutation_scale=16,
+                                    lw=2.0, color=color, ls=(0, (4, 3)) if dashed else "-", shrinkA=0, shrinkB=0,
+                                    capstyle="round"))
+    if text:
+        a.text(*tpos, text, ha=ha, va="center", fontsize=9.5, fontweight="bold", color=color)
+
+
+# nodes
+node(0.2, 5.6, 3.3, 2.5, "OpenBCI headset", ["8-channel EEG acquisition", "LSL EEG stream"])
+node(5.6, 5.2, 3.6, 3.3, "urCCA decoder", ["signal preprocessing", "model fitted on the current trial", "correlation with 16 codes"], "ONLINE · ZERO TRAINING")
+node(12.5, 5.6, 3.3, 2.5, "Unity game", ["16 c-VEP targets", "cue, feedback and car control"])
+node(0.2, 0.6, 3.6, 2.5, "Lab Recorder", ["synchronised EEG + markers", "XDF recording"], "OPTIONAL", VIOLET, dashed=True)
+node(5.6, 0.6, 3.6, 2.5, "Model training", ["labelled XDF trials", "person-specific rCCA model"], "OPTIONAL", VIOLET, dashed=True)
+# online path
+path([(3.5, 7.2), (5.6, 7.2)], TEAL, "EEG over LSL", (4.55, 7.55))
+path([(9.2, 6.2), (12.5, 6.2)], TEAL, "decoded target over UDP", (10.85, 5.8))
+# synchronisation
+path([(12.5, 7.4), (9.2, 7.4)], NAVY, "trial markers over UDP", (10.85, 7.78))
+# optional recording / calibrated mode
+path([(1.3, 5.6), (1.3, 3.1)], VIOLET, "EEG stream", (1.5, 4.85), dashed=True, ha="left")
+path([(14.2, 5.6), (14.2, 4.2), (2.9, 4.2), (2.9, 3.1)], VIOLET, "cue and trial labels over LSL", (11.3, 4.5), dashed=True)
+path([(3.8, 1.85), (5.6, 1.85)], VIOLET, "XDF file", (4.7, 2.2), dashed=True)
+path([(7.4, 3.1), (7.4, 5.2)], VIOLET, "load trained model", (7.65, 3.65), dashed=True, ha="left")
+# legend
+a.add_patch(FancyBboxPatch((10.9, 0.75), 4.9, 2.2, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec="#C9D1DB", lw=1.0))
+for k, (col, lab, dash) in enumerate([(TEAL, "online decoding path", False), (NAVY, "synchronisation", False),
+                                      (VIOLET, "optional: recording and calibrated mode", True)]):
+    yy = 2.5 - 0.62 * k
+    a.plot([11.2, 12.0], [yy, yy], color=col, lw=2.2, ls=(0, (4, 3)) if dash else "-")
+    a.text(12.2, yy, lab, va="center", fontsize=8.8, color="#333C4A")
+header(a, "a", "Closed-loop architecture")
+a.text(8, 0.05, "EEG = electroencephalography;  LSL = Lab Streaming Layer;  UDP = User Datagram Protocol;  XDF = Extensible Data Format", ha="center", fontsize=8.2, color="#555555")
 
 # ---------------- b  one trial
 b = fig.add_subplot(gs[1, :]); b.set_xlim(0, 16); b.set_ylim(0, 2); b.axis("off")

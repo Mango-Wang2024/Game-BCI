@@ -14,8 +14,9 @@ https://github.com/user-attachments/assets/c96b3f29-19fc-4997-954b-4203ca7358d5
 ![System overview](docs/figures/system_overview.png)
 
 **Figure 1. System overview.**
-**a**, The closed loop. The game shows 16 targets; the player's visual cortex responds to the target being looked at;
-8 scalp electrodes record this response; a Python decoder identifies the target and returns it to the game.
+**a**, Closed-loop architecture. The headset streams EEG to the decoder, the game sends trial markers, and the decoder
+returns the decoded target to the game (solid lines). Recording a session and training a person-specific model are
+optional and not needed for normal play (dashed lines).
 **b**, One trial is one selection: the targets flicker for 8.4 s, then one decision is made.
 **c**, Each target flickers with its own pseudo-random binary code (code-modulated visual evoked potentials, c-VEP).
 The codes are known to the decoder, which is what makes decoding without calibration possible.

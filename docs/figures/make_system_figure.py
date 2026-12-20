@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 codes = json.load(open(ROOT / "Assets" / "Resources" / "cvep_codes_unity.json"))
 V = np.array([codes[f"code{k}"] for k in codes["subset"]])
 
-fig = plt.figure(figsize=(12.5, 9.2), dpi=200)
-gs = fig.add_gridspec(3, 2, height_ratios=[0.8, 0.5, 1.15], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
+fig = plt.figure(figsize=(12.5, 11.4), dpi=200)
+gs = fig.add_gridspec(3, 2, height_ratios=[1.75, 0.5, 1.15], width_ratios=[1.0, 1.05], hspace=0.42, wspace=0.14,
                       left=0.075, right=0.985, top=0.94, bottom=0.06)
 
 
@@ -42,15 +42,15 @@ def link(ax, a, b, text, dy=0.14, color=DARK, rad=0.0, va="bottom"):
 
 
 # ---------------- a  architecture
-a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(0, 4.2); a.axis("off")
+a = fig.add_subplot(gs[0, :]); a.set_xlim(0, 16); a.set_ylim(-0.8, 6.5); a.axis("off")
 INK = "#1F2A3C"
 
 
 def node(x, y, w, h, title, lines):
     a.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.1", fc="white", ec=INK, lw=1.4))
-    a.text(x + w / 2, y + h - 0.55, title, ha="center", va="center", fontsize=13, fontweight="bold", color=INK)
+    a.text(x + w / 2, y + h - 0.5, title, ha="center", va="center", fontsize=13, fontweight="bold", color=INK)
     for k, line in enumerate(lines):
-        a.text(x + w / 2, y + h - 1.25 - 0.5 * k, line, ha="center", va="center", fontsize=10.5, color="#333C4A")
+        a.text(x + w / 2, y + h - 1.1 - 0.45 * k, line, ha="center", va="center", fontsize=10.5, color="#333C4A")
 
 
 def arrow(p0, p1, text, ty):
@@ -58,13 +58,39 @@ def arrow(p0, p1, text, ty):
     a.text((p0[0] + p1[0]) / 2, ty, text, ha="center", va="center", fontsize=10.5, color=NAVY)
 
 
-Y0, H = 1.0, 2.2
-node(0.3, Y0, 3.6, H, "EEG headset", ["OpenBCI Cyton", "8 channels"])
-node(6.2, Y0, 3.6, H, "Decoder", ["zero-training urCCA", "one decision per trial"])
-node(12.1, Y0, 3.6, H, "Unity game", ["16 flickering targets", "car drives to decoded target"])
-arrow((3.9, 2.1), (6.2, 2.1), "EEG", 2.45)
-arrow((12.1, 2.55), (9.8, 2.55), "trial markers", 2.85)
-arrow((9.8, 1.65), (12.1, 1.65), "decoded target", 1.35)
+MID = "#7A8798"
+
+
+def route(points, color):
+    xs, ys = zip(*points[:-1])
+    a.plot(xs, ys, color=color, lw=1.6, solid_capstyle="round", solid_joinstyle="round")
+    a.add_patch(FancyArrowPatch(points[-2], points[-1], arrowstyle="-|>", mutation_scale=16, lw=1.6, color=color,
+                                shrinkA=0, shrinkB=0))
+
+
+def label(x, y, text, color, ha="center"):
+    a.text(x, y, text, ha=ha, va="center", fontsize=10.5, color=color)
+
+
+H, TOP, BOT = 2.0, 4.1, 0.9
+node(0.3, TOP, 3.6, H, "EEG headset", ["OpenBCI Cyton", "8 channels"])
+node(6.2, TOP, 3.6, H, "Decoder", ["zero-training urCCA", "one decision per trial"])
+node(12.1, TOP, 3.6, H, "Unity game", ["16 flickering targets", "car drives to decoded target"])
+node(6.2, BOT, 3.6, H, "Model training", ["calibrated rCCA", "person-specific model"])
+node(12.1, BOT, 3.6, H, "Lab Recorder", ["EEG and trial labels", "saved to one file"])
+# online decoding
+route([(3.9, 5.1), (6.2, 5.1)], NAVY); label(5.05, 5.4, "EEG", NAVY)
+route([(12.1, 5.5), (9.8, 5.5)], NAVY); label(10.95, 5.8, "trial markers", NAVY)
+route([(9.8, 4.7), (12.1, 4.7)], NAVY); label(10.95, 4.4, "decoded target", NAVY)
+# optional recording and calibrated mode
+route([(13.9, TOP), (13.9, BOT + H)], MID); label(14.1, 3.5, "trial labels", MID, "left")
+route([(2.1, TOP), (2.1, 0.3), (13.9, 0.3), (13.9, BOT)], MID); label(2.3, 3.5, "EEG", MID, "left")
+route([(12.1, 1.9), (9.8, 1.9)], MID); label(10.95, 2.2, "recording", MID)
+route([(8.0, BOT + H), (8.0, TOP)], MID); label(8.2, 3.5, "trained model", MID, "left")
+# legend
+for x, col, lab in [(3.6, NAVY, "online decoding"), (7.6, MID, "optional: recording and calibrated mode")]:
+    a.plot([x, x + 0.8], [-0.45, -0.45], color=col, lw=1.8)
+    a.text(x + 1.0, -0.45, lab, va="center", fontsize=10, color="#333C4A")
 header(a, "a", "Closed-loop architecture")
 
 # ---------------- b  one trial

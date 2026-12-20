@@ -21,7 +21,8 @@ start immediately.
 
 **Figure 1. System overview.**
 **a**, Closed-loop architecture. The headset streams the electroencephalography (EEG) signal to the decoder, the game
-sends trial markers, and the decoder returns the decoded target to the game.
+sends trial markers, and the decoder returns the decoded target to the game. Recording a session with the Lab Recorder
+and training a person-specific model are optional and not needed for normal play (grey).
 **b**, One trial is one selection: the targets flicker for 8.4 s, then one decision is made.
 **c**, Each target flickers with its own pseudo-random binary code (code-modulated visual evoked potentials, c-VEP).
 The codes are known to the decoder, which is what makes decoding without calibration possible.
